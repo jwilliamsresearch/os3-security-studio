@@ -222,7 +222,7 @@ function updateTimer() {
 }
 
 function checkForNewTraffic() {
-    fetch('/protocol-security/intercepted/count')
+    fetch('{{ request.script_root }}/protocol-security/intercepted/count')
     .then(response => response.json())
     .then(data => {
         if (data.count > currentTrafficCount) {

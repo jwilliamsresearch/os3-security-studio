@@ -32,12 +32,12 @@
                     <div class="alert alert-info">
                         <i class="fas fa-info-circle"></i> 
                         <strong>Case Status:</strong> {{ investigation.status }} | 
-                        <strong>Progress:</strong> {{ investigation.progress }}% | 
+                        <strong>Progress:</strong> <span id="progress-text">{{ investigation.progress }}</span>% | 
                         <strong>Evidence Collected:</strong> {{ investigation.evidence_count }}/{{ investigation.total_evidence }}
                     </div>
 
                     <div class="progress mb-3">
-                        <div class="progress-bar bg-{{ scenario.difficulty_color }}" style="width: {{ investigation.progress }}%">
+                        <div id="progress-bar" class="progress-bar bg-{{ scenario.difficulty_color }}" style="width: {{ investigation.progress }}%">
                             {{ investigation.progress }}% Complete
                         </div>
                     </div>
@@ -209,7 +209,7 @@
                 </div>
                 <div class="card-body">
                     <p class="small">Complete the investigation to generate a comprehensive forensics report.</p>
-                    <button class="btn btn-success w-100" onclick="generateReport()" 
+                    <button id="report" class="btn btn-success w-100" onclick="generateReport()" 
                             {{ 'disabled' if investigation.progress < 80 else '' }}>
                         <i class="fas fa-file-pdf"></i> Generate Report
                     </button>
@@ -284,11 +284,15 @@ function generateReport() {
     alert('Generating comprehensive forensics report...\n\nIn a real system, this would create a detailed incident response report with timeline, evidence, and recommendations.');
 }
 
-// Simulate real-time investigation updates
-function updateInvestigation() {
-    console.log('Updating forensics investigation data...');
-}
-
-setInterval(updateInvestigation, 5000);
+// Progress follows the checklist
+const objectives = document.querySelectorAll('.form-check-input');
+objectives.forEach(box => box.addEventListener('change', () => {
+    const done = Math.round(100 * [...objectives].filter(o => o.checked).length / objectives.length);
+    document.getElementById('progress-text').textContent = done;
+    const bar = document.getElementById('progress-bar');
+    bar.style.width = done + '%';
+    bar.textContent = done + '% Complete';
+    document.getElementById('report').disabled = done < 80;
+}));
 </script>
 {% endblock %}

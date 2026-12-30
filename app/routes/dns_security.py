@@ -9,6 +9,8 @@ import time
 import base64
 from datetime import datetime, timedelta
 
+from ..utils.lab_data import SECURE_DNS
+
 dns_security_bp = Blueprint('dns_security', __name__)
 
 # Mock DNS database
@@ -329,7 +331,8 @@ def secure_dns():
                          security_features=security_features,
                          dns_providers=dns_providers,
                          doh_config=doh_config,
-                         dot_config=dot_config)
+                         dot_config=dot_config,
+                         **SECURE_DNS)
 
 @dns_security_bp.route('/clear-poison')
 def clear_poison():

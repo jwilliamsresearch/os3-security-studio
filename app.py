@@ -2,7 +2,7 @@
 """
 OS³: Open Source Security Studio - Main Application Entry Point
 
-Developed by James Williams (https://jwilliams.science)
+Developed by James Williams (https://jameswil.com)
 
 A comprehensive Flask-based cybersecurity education platform
 """
@@ -20,7 +20,9 @@ def main():
     
     # Run the application
     if __name__ == '__main__':
-        app.run(debug=True, host='0.0.0.0', port=5000)
+        # These labs are breakable on purpose, so only this computer can reach them.
+        # Set OS3_HOST=0.0.0.0 to share them on a closed classroom network, and never on the open internet.
+        app.run(host=os.environ.get('OS3_HOST', '127.0.0.1'), port=5000)
 
 if __name__ == '__main__':
     main()

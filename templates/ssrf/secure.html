@@ -134,7 +134,7 @@ async function fetchUrl() {
         responseContent.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Validating and fetching...</div>';
         responseCard.style.display = 'block';
         
-        const response = await fetch('/ssrf/secure/fetch', {
+        const response = await fetch('{{ request.script_root }}/ssrf/secure/fetch', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

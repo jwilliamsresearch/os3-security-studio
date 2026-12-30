@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open the lab | OS³: Open Source Security Studio</title>
+<meta name="description" content="Practise real web and network attacks safely. All of OS³ runs inside your browser, in your own private copy.">
+<link rel="icon" href="./static/logo/os3-logo.png">
+<style>
+  :root { --ink:#0f172a; --line:#334155; --soft:#cbd5e1; --blue:#2563eb }
+  * { box-sizing:border-box } html,body { height:100%; margin:0 }
+  body { display:flex; flex-direction:column; background:var(--ink); color:#fff; font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif }
+  header { display:flex; align-items:center; gap:14px; padding:8px 16px; border-bottom:1px solid var(--line) }
+  header a { display:flex; align-items:center; gap:9px; color:#fff; text-decoration:none; font-weight:650 }
+  header p { margin:0; color:var(--soft); font-size:14px; flex:1 }
+  button,.go { font:inherit; font-size:14px; font-weight:550; color:#fff; background:none; border:1px solid var(--line); border-radius:8px; padding:6px 13px; cursor:pointer; white-space:nowrap; text-decoration:none }
+  button:hover { border-color:var(--soft) } :focus-visible { outline:2px solid #93c5fd; outline-offset:2px }
+  iframe { flex:1; width:100%; border:0; background:#fff }
+  main { flex:1; display:grid; place-items:center; padding:28px }
+  .card { max-width:540px } .card h1 { font-size:clamp(26px,4vw,34px); line-height:1.15; margin:0 0 12px; letter-spacing:-.02em; text-wrap:balance }
+  .card p { color:var(--soft); margin:0 0 14px }
+  .bar { height:8px; border-radius:8px; background:#1e293b; overflow:hidden; margin:24px 0 9px } .bar i { display:block; height:100%; width:4%; background:var(--blue); border-radius:8px; transition:width .6s }
+  [hidden] { display:none!important }
+  @media (max-width:760px) { header p { display:none } header { justify-content:space-between } }
+</style>
+</head>
+<body>
+<header>
+  <a href="../"><img src="./static/logo/os3-logo.png" alt="" width="28" height="28">OS³</a>
+  <p>This is your own private copy, running inside your browser. Break anything you like.</p>
+  <button id="again" hidden>Start again</button>
+</header>
+<main id="wait">
+  <div class="card">
+    <h1>Getting your lab ready</h1>
+    <p>These labs are breakable on purpose. Everything runs inside this tab, so your attacks can't reach anyone else, and nothing you type is sent anywhere.</p>
+    <p>The first visit downloads about 16 MB. After that it opens much faster.</p>
+    <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="fill"></i></div>
+    <p id="step" role="status">Starting</p>
+    <noscript><p>The lab needs JavaScript to run.</p></noscript>
+  </div>
+</main>
+<iframe id="lab" title="OS³ labs" hidden sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+<script>
+const $ = (id) => document.getElementById(id), copy = crypto.randomUUID ? crypto.randomUUID().replaceAll('-', '') : String(Date.now());
+const stop = (text) => { $('step').textContent = text; $('fill').style.background = '#ef4444'; };
+const waiting = new Map(); let next = 1;
+$('again').onclick = () => confirm('Start again with a fresh copy? Anything you added will be cleared.') && location.reload();
+if (!('serviceWorker' in navigator)) stop(isSecureContext ? "This browser window can't run the lab. Private windows sometimes block it: try a normal one." : 'The lab needs a secure (https) address.');
+else (async () => {
+  const worker = new Worker('./worker.js');
+  worker.onerror = () => stop("The lab couldn't start. Check your connection, then reload the page.");
+  navigator.serviceWorker.addEventListener('message', ({ data, ports }) => {
+    if (data.copy !== copy) return;
+    ports[0].postMessage({ mine: true });
+    waiting.set(next, ports[0]); worker.postMessage({ ...data, id: next++ });
+  });
+  navigator.serviceWorker.startMessages();
+  const started = new Promise((ok, bad) => {
+    worker.onmessage = ({ data }) => {
+      if (data.id) { waiting.get(data.id).postMessage(data); waiting.delete(data.id); }
+      else if (data.failed) bad(new Error(data.failed));
+      else { $('step').textContent = data.text; $('fill').style.width = data.step * 25 + '%'; $('fill').parentNode.setAttribute('aria-valuenow', data.step); if (data.step === 4) ok(); }
+    };
+  });
+  await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
+  await started;
+  const to = location.hash.startsWith('#/') ? location.hash.slice(1) : '/';
+  $('lab').src = `./run/${copy}${to}`; $('lab').hidden = false; $('again').hidden = false; $('wait').remove();
+})().catch((e) => { console.error(e); stop("The lab couldn't start. Reload the page to try again."); });
+</script>
+</body>
+</html>

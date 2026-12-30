@@ -383,7 +383,7 @@ document.getElementById('stealthScanForm').addEventListener('submit', function(e
     document.getElementById('displayStatus').className = 'badge bg-warning';
     
     // Start the scan
-    fetch('/port-scanning/stealth/run', {
+    fetch('{{ request.script_root }}/port-scanning/stealth/run', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

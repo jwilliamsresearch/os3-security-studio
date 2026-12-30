@@ -7,6 +7,8 @@ import ipaddress
 import re
 from datetime import datetime
 
+from ..utils.lab_data import FIREWALL_SCENARIOS, firewall_log_view
+
 firewall_sim_bp = Blueprint('firewall_sim', __name__)
 
 # In-memory firewall rules storage
@@ -120,7 +122,7 @@ def process_packet(packet):
                          key=lambda x: x['priority'])
     
     for rule in sorted_rules:
-        if (rule['protocol'].upper() == packet['protocol'].upper() and
+        if (rule['protocol'].upper() in ('ANY', packet['protocol'].upper()) and
             ip_matches(packet['src_ip'], rule['source_ip']) and
             ip_matches(packet['dst_ip'], rule['dest_ip']) and
             port_matches(packet['dst_port'], rule['port_range'])):
@@ -264,7 +266,7 @@ def test_packet():
 @firewall_sim_bp.route('/logs')
 def view_logs():
     """View firewall logs"""
-    return render_template('network/firewall_logs.html', logs=firewall_logs[-100:])
+    return render_template('network/firewall_logs.html', **firewall_log_view(firewall_logs[-100:]))
 
 @firewall_sim_bp.route('/api/logs')
 def get_logs():
@@ -275,58 +277,19 @@ def get_logs():
 def scenarios():
     """Common firewall scenarios"""
     
-    scenarios = [
-        {
-            'name': 'Web Server Protection',
-            'description': 'Configure firewall for a public web server',
-            'requirements': [
-                'Allow HTTP (port 80) from anywhere',
-                'Allow HTTPS (port 443) from anywhere', 
-                'Allow SSH (port 22) from management network only',
-                'Block all other inbound traffic'
-            ],
-            'rules': [
-                {'action': 'ALLOW', 'src': 'any', 'dst': 'web-server', 'port': '80', 'protocol': 'TCP'},
-                {'action': 'ALLOW', 'src': 'any', 'dst': 'web-server', 'port': '443', 'protocol': 'TCP'},
-                {'action': 'ALLOW', 'src': '10.0.1.0/24', 'dst': 'web-server', 'port': '22', 'protocol': 'TCP'},
-                {'action': 'DENY', 'src': 'any', 'dst': 'web-server', 'port': 'any', 'protocol': 'any'}
-            ]
-        },
-        {
-            'name': 'DMZ Configuration',
-            'description': 'Isolate DMZ servers from internal network',
-            'requirements': [
-                'DMZ servers can access internet',
-                'Internal users can access DMZ services',
-                'DMZ servers cannot access internal network',
-                'Internet cannot directly access internal network'
-            ],
-            'rules': [
-                {'action': 'ALLOW', 'src': '192.168.100.0/24', 'dst': 'any', 'port': '80,443', 'protocol': 'TCP'},
-                {'action': 'ALLOW', 'src': '10.0.0.0/24', 'dst': '192.168.100.0/24', 'port': '80,443', 'protocol': 'TCP'},
-                {'action': 'DENY', 'src': '192.168.100.0/24', 'dst': '10.0.0.0/24', 'port': 'any', 'protocol': 'any'},
-                {'action': 'DENY', 'src': 'any', 'dst': '10.0.0.0/24', 'port': 'any', 'protocol': 'any'}
-            ]
-        },
-        {
-            'name': 'VPN Access Control',
-            'description': 'Control remote access through VPN',
-            'requirements': [
-                'Allow VPN connections on port 1194',
-                'VPN users can access internal servers',
-                'Limit VPN users to specific services only',
-                'Log all VPN user activities'
-            ],
-            'rules': [
-                {'action': 'ALLOW', 'src': 'any', 'dst': 'vpn-server', 'port': '1194', 'protocol': 'UDP'},
-                {'action': 'ALLOW', 'src': '10.8.0.0/24', 'dst': '10.0.0.0/24', 'port': '80,443,22', 'protocol': 'TCP'},
-                {'action': 'LOG', 'src': '10.8.0.0/24', 'dst': 'any', 'port': 'any', 'protocol': 'any'},
-                {'action': 'DENY', 'src': '10.8.0.0/24', 'dst': 'any', 'port': 'any', 'protocol': 'any'}
-            ]
-        }
-    ]
-    
-    return render_template('network/firewall_scenarios.html', scenarios=scenarios)
+    average = round(sum(s['rules_count'] for s in FIREWALL_SCENARIOS) / len(FIREWALL_SCENARIOS), 1)
+    return render_template('network/firewall_scenarios.html', scenarios=FIREWALL_SCENARIOS, avg_rules=average, custom_count=0)
+
+@firewall_sim_bp.route('/api/scenarios/<scenario_id>/load', methods=['POST'])
+def load_scenario(scenario_id):
+    """Replace the current rules with a scenario's rules"""
+    global firewall_rules, next_rule_id
+    scenario = next((s for s in FIREWALL_SCENARIOS if s['id'] == scenario_id), None)
+    if not scenario:
+        return jsonify({'error': 'No such scenario'}), 404
+    firewall_rules = [{**r, 'id': i, 'priority': i, 'enabled': True, 'description': scenario['name']} for i, r in enumerate(scenario['rules'], 1)]
+    next_rule_id = len(firewall_rules) + 1
+    return jsonify({'success': True, 'rules': firewall_rules})
 
 @firewall_sim_bp.route('/api/clear-logs')
 def clear_logs():

@@ -8,8 +8,10 @@ import json
 import logging
 import time
 import random
+import secrets
 from datetime import datetime, timedelta
 import os
+from markupsafe import escape
 
 # Create blueprint
 logging_monitoring_bp = Blueprint('logging_monitoring', __name__)
@@ -59,6 +61,38 @@ def insecure_logging():
 def secure_logging():
     """Demonstrate proper security logging"""
     return render_template('logging_monitoring/secure_logging.html')
+
+DEMO_LOGIN = ('admin', 'admin123')
+
+@logging_monitoring_bp.route('/insecure_login', methods=['POST'])
+def insecure_login():
+    """INSECURE: writes the password to the log, and says nothing useful about a failed attempt"""
+    data = request.get_json()
+    username, password = str(data.get('username', '')), str(data.get('password', ''))
+    success = (username, password) == DEMO_LOGIN
+    if success:
+        # VULNERABLE: the password is in the log for anyone who can read it
+        entry = f'INFO: Login ok for user: {username}, password: {password}'
+    else:
+        # VULNERABLE: no time, no address, no user, no count
+        entry = 'WARN: Something happened'
+    return jsonify({'success': success, 'message': 'Logged in' if success else 'Invalid username or password', 'log_entry': escape(entry)})
+
+@logging_monitoring_bp.route('/secure_login', methods=['POST'])
+def secure_login():
+    """SECURE: records who, when, where and why, and never the password"""
+    data = request.get_json()
+    username = str(data.get('username', ''))[:64]
+    success = (username, str(data.get('password', ''))) == DEMO_LOGIN
+    now, ip, ref = datetime.now(), request.remote_addr, secrets.token_hex(4)
+    stamp = now.strftime('%Y-%m-%d %H:%M:%S')
+    if success:
+        entry = f'[{stamp}] [INFO] [AUTH] Login succeeded | User: {username} | IP: {ip} | Ref: {ref}'
+        return jsonify({'success': True, 'message': 'Logged in', 'session_id': secrets.token_hex(4) + '...', 'log_entry': escape(entry)})
+    failed_logins.append({'ip': ip, 'timestamp': now.isoformat(), 'user_agent': request.headers.get('User-Agent', 'Unknown')})
+    recent = sum(f['ip'] == ip for f in failed_logins)
+    entry = f'[{stamp}] [WARN] [AUTH] Login failed | User: {username} | IP: {ip} | Attempts: {recent} | Ref: {ref}'
+    return jsonify({'success': False, 'message': 'Invalid username or password', 'reason': 'The details did not match an account', 'log_entry': escape(entry)})
 
 @logging_monitoring_bp.route('/simulate_attack', methods=['POST'])
 def simulate_attack():

@@ -411,7 +411,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ports: document.getElementById('portsInput').value
         };
         
-        fetch('/port_scanner/run_stealth_scan', {
+        fetch('{{ request.script_root }}/port_scanner/run_stealth_scan', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -756,7 +756,7 @@ document.addEventListener('DOMContentLoaded', function() {
             ports: document.getElementById('portsInput').value
         };
         
-        fetch('/port_scanner/run_stealth_scan', {
+        fetch('{{ request.script_root }}/port_scanner/run_stealth_scan', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

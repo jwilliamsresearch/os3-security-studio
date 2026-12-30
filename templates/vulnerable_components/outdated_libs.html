@@ -247,7 +247,7 @@ document.getElementById('vulnerabilityForm').addEventListener('submit', function
     const packageName = document.getElementById('packageName').value;
     const version = document.getElementById('packageVersion').value;
     
-    fetch('/vulnerable_components/check_vulnerability', {
+    fetch('{{ request.script_root }}/vulnerable_components/check_vulnerability', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -297,7 +297,7 @@ document.getElementById('packageInfoForm').addEventListener('submit', function(e
     e.preventDefault();
     const packageName = document.getElementById('infoPackageName').value;
     
-    fetch('/vulnerable_components/package_info', {
+    fetch('{{ request.script_root }}/vulnerable_components/package_info', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

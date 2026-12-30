@@ -148,7 +148,7 @@ document.getElementById('insecureLoginForm').addEventListener('submit', function
     const username = document.getElementById('insecureUsername').value;
     const password = document.getElementById('insecurePassword').value;
     
-    fetch('/logging_monitoring/insecure_login', {
+    fetch('{{ request.script_root }}/logging_monitoring/insecure_login', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

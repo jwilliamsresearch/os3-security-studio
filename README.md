@@ -3,7 +3,7 @@
 <div align="center">
 
 <!-- Logo placeholder - replace with actual logo when ready -->
-<img src="https://jwilliams.science/os3-security-studio/assets/images/os3-logo.png" alt="OS³ Logo" width="200" height="200" />
+<img src="./static/logo/os3-logo.png" alt="OS³ Logo" width="200" height="200" />
 
 **Comprehensive Educational Cyber Security Platform**
 
@@ -15,7 +15,7 @@
 [![Platform](https://img.shields.io/badge/platform-educational-orange.svg)](#)
 [![Security](https://img.shields.io/badge/security-learning-red.svg)](#)
 
-[**Quick Start**](#quick-start) • [**Documentation**](./documentation/) • [**Features**](#features) • [**Modules**](#security-modules) • [**Contributing**](#contributing)
+[**Open the lab**](https://jwilliamsresearch.github.io/os3-security-studio/lab/) • [**Quick Start**](#quick-start) • [**Documentation**](./documentation/) • [**Features**](#features) • [**Modules**](#security-modules) • [**Contributing**](#contributing)
 
 ---
 
@@ -23,7 +23,21 @@
 
 ## Overview
 
-**OS³ (Open Source Security Studio)** is a comprehensive Flask-based cybersecurity education platform designed for universities, training institutions, and self-directed learners. Built by **James Williams** at **Birmingham Newman University**, OS³ provides hands-on experience with real-world security vulnerabilities in a controlled environment.
+**OS³ (Open Source Security Studio)** is a comprehensive Flask-based cybersecurity education platform designed for universities, training institutions, and self-directed learners. Built by **James Williams** for teaching at **Birmingham Newman University**, OS³ provides hands-on experience with real-world security vulnerabilities in a controlled environment.
+
+### Use it in your browser
+
+**[Open the lab](https://jwilliamsresearch.github.io/os3-security-studio/lab/)**. There is nothing to install and no account to make. The whole platform runs inside your browser tab, so you get a private copy that nobody else can see or reach. The SSRF lab uses a pretend network, and nothing you type is sent anywhere.
+
+### About this release
+
+Earlier public versions of OS³ were held back: some parts were left broken here, and we fixed them in class with students. This is the full version, with those fixes in:
+
+- Secure DNS, firewall logs, firewall scenarios, suspicious activity and network forensics all open and work.
+- Loading a firewall scenario now changes the rules, and clearing the firewall logs clears them.
+- Both logins in the logging lab work, and decryption in the cryptography lab really decrypts.
+- The traffic chart draws again.
+- `launcher.py` starts the app, and the app now listens only on your own computer unless you set `OS3_HOST`.
 
 ### Why OS³?
 
@@ -130,9 +144,9 @@ python app.py
 
 ### **For Educators**
 - **Flexible Curriculum**: Modular design allows custom course structures
-- **Assessment Integration**: Built-in practical testing scenarios
+- **Practical Scenarios**: Firewall and forensics cases to work through
 - **Demonstration Tools**: Side-by-side vulnerable vs. secure code
-- **Progress Tracking**: Student analytics and performance metrics
+- **Nothing to Install**: Every student gets a private copy in the browser
 
 ### **For Students**
 - **Hands-On Learning**: Direct vulnerability exploitation and remediation
@@ -189,7 +203,7 @@ Never deploy this application in production.
 **Code & Software**: [MIT License](https://opensource.org/licenses/MIT)  
 **Educational Content**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
 
-**Created by [James Williams](https://jwilliams.science)**
+**Created by [James Williams](https://jameswil.com)**
 *2025*
 
 ---

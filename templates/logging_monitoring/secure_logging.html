@@ -211,7 +211,7 @@ document.getElementById('secureLoginForm').addEventListener('submit', function(e
     loginAttemptCount++;
     updateMetrics();
     
-    fetch('/logging_monitoring/secure_login', {
+    fetch('{{ request.script_root }}/logging_monitoring/secure_login', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

@@ -26,7 +26,6 @@ def insecure():
         username = request.form.get('username', '')
         password = request.form.get('password', '')
         
-        print(f"DEBUG: Form submitted - Username: {username}, Password: {password}")
         
         # Simulate intercepting HTTP traffic
         traffic_data = {
@@ -47,7 +46,6 @@ def insecure():
         # Store in global list for demonstration
         global intercepted_traffic
         intercepted_traffic.append(traffic_data)
-        print(f"DEBUG: Added to global list. Total global: {len(intercepted_traffic)}")
         
         # Store in session - use minimal data to avoid cookie size limits
         if 'intercepted_data' not in session:
@@ -77,7 +75,6 @@ def insecure():
         
         session['intercepted_data'] = current_data
         session.permanent = True  # Make session persistent
-        print(f"DEBUG: Added to session. Total session: {len(session['intercepted_data'])}")
         
         return render_template('network/protocol_result.html', 
                              traffic_data=traffic_data,

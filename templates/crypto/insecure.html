@@ -137,7 +137,7 @@ document.getElementById('weakHashForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const password = document.getElementById('weakPassword').value;
     
-    fetch('/crypto/weak_hash', {
+    fetch('{{ request.script_root }}/crypto/weak_hash', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -171,7 +171,7 @@ document.getElementById('weakEncryptForm').addEventListener('submit', function(e
     e.preventDefault();
     const data = document.getElementById('weakData').value;
     
-    fetch('/crypto/weak_encrypt', {
+    fetch('{{ request.script_root }}/crypto/weak_encrypt', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

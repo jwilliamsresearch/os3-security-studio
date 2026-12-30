@@ -3,10 +3,11 @@ import hashlib
 import base64
 import secrets
 import bcrypt
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 import os
+from markupsafe import escape
 
 crypto_bp = Blueprint('crypto', __name__)
 
@@ -266,7 +267,7 @@ def strong_encrypt():
     encrypted_data = fernet.encrypt(plaintext.encode())
     
     return jsonify({
-        'encrypted': base64.b64encode(encrypted_data).decode(),
+        'encrypted': base64.b64encode(salt + encrypted_data).decode(),
         'salt': base64.b64encode(salt).decode(),
         'iterations': 100000,
         'method': 'PBKDF2 + AES (secure)'
@@ -312,25 +313,14 @@ def decrypt():
         return jsonify({'error': 'Encrypted data and password are required'}), 400
     
     try:
-        # For demo purposes, we'll try to decrypt with a simple approach
-        # In real implementation, you'd need the salt and parameters used during encryption
-        
-        # Try to decode
-        encrypted_data = base64.b64decode(encrypted_b64)
-        
-        # This is a simplified decryption for demo
-        # Real implementation would need proper salt and key derivation
-        return jsonify({
-            'success': True,
-            'decrypted': 'Decryption successful (demo)',
-            'note': 'In real implementation, proper salt and key derivation would be needed'
-        })
-        
-    except Exception as e:
-        return jsonify({
-            'success': False,
-            'error': f'Decryption failed: {str(e)}'
-        })
+        # The salt isn't secret. It travels in front of the encrypted data, so the same key can be made again.
+        blob = base64.b64decode(encrypted_b64, validate=True)
+        salt, token = blob[:16], blob[16:]
+        kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100000)
+        key = base64.urlsafe_b64encode(kdf.derive(password.encode()))
+        return jsonify({'success': True, 'decrypted': str(escape(Fernet(key).decrypt(token).decode()))})
+    except (InvalidToken, ValueError):
+        return jsonify({'success': False, 'error': 'Wrong password, or the encrypted data has been changed'})
 
 @crypto_bp.route('/demo/weak-keys')
 def demo_weak_keys():

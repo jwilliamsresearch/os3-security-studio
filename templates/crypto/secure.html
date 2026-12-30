@@ -231,7 +231,7 @@ document.getElementById('strongHashForm').addEventListener('submit', function(e)
     
     const startTime = performance.now();
     
-    fetch('/crypto/strong_hash', {
+    fetch('{{ request.script_root }}/crypto/strong_hash', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -271,7 +271,7 @@ document.getElementById('strongEncryptForm').addEventListener('submit', function
     
     currentEncryptPassword = password;
     
-    fetch('/crypto/strong_encrypt', {
+    fetch('{{ request.script_root }}/crypto/strong_encrypt', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -314,7 +314,7 @@ document.getElementById('keyDerivationForm').addEventListener('submit', function
     
     const startTime = performance.now();
     
-    fetch('/crypto/derive_key', {
+    fetch('{{ request.script_root }}/crypto/derive_key', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -353,7 +353,7 @@ document.getElementById('decryptForm').addEventListener('submit', function(e) {
     const encryptedData = document.getElementById('encryptedData').value;
     const password = document.getElementById('decryptPassword').value;
     
-    fetch('/crypto/decrypt', {
+    fetch('{{ request.script_root }}/crypto/decrypt', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

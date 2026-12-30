@@ -229,7 +229,7 @@ security_logger.warning("ATTACK", extra=context)<br>
 let dashboardInterval;
 
 function refreshDashboard() {
-    fetch('/logging_monitoring/get_security_logs')
+    fetch('{{ request.script_root }}/logging_monitoring/get_security_logs')
     .then(response => response.json())
     .then(data => {
         // Update statistics
@@ -272,7 +272,7 @@ function refreshDashboard() {
 }
 
 function detectAnomalies() {
-    fetch('/logging_monitoring/detect_anomalies', {
+    fetch('{{ request.script_root }}/logging_monitoring/detect_anomalies', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -306,7 +306,7 @@ function detectAnomalies() {
 }
 
 function generateAlert() {
-    fetch('/logging_monitoring/generate_alert', {
+    fetch('{{ request.script_root }}/logging_monitoring/generate_alert', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',

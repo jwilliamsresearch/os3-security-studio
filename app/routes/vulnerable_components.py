@@ -262,6 +262,9 @@ user_data:
 # This would be dangerous:
 # exploit: !!python/object/apply:subprocess.check_output [["whoami"]]
 
+# Try this one: remove the # and load it. It lists the files next to the app.
+# files: !!python/object/apply:os.listdir ["."]
+
 safe_data:
   message: "This part is safe"
   numbers: [1, 2, 3, 4, 5]

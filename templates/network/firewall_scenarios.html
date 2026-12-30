@@ -246,11 +246,8 @@ let previewedScenarioId = null;
 
 function loadScenario(scenarioId) {
     if (confirm('Loading this scenario will replace your current firewall configuration. Continue?')) {
-        // In a real implementation, this would make an AJAX call to load the scenario
-        alert('Loading scenario: ' + scenarioId + '\n\nScenario loaded successfully! Check the main firewall page to see the new rules.');
-        
-        // Redirect to main firewall page
-        window.location.href = "{{ url_for('firewall_sim.index') }}";
+        fetch(`{{ url_for('firewall_sim.load_scenario', scenario_id='ID') }}`.replace('ID', scenarioId), {method: 'POST'})
+            .then(() => { window.location.href = "{{ url_for('firewall_sim.index') }}"; });
     }
 }
 

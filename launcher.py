@@ -2,7 +2,7 @@
 """
 OS³: Open Source Security Studio Launcher
 
-Developed by James Williams (https://jwilliams.science)
+Developed by James Williams (https://jameswil.com)
 
 Educational tool for demonstrating web application vulnerabilities
 """
@@ -86,9 +86,9 @@ def main():
     
     # Start the Flask application
     try:
-        from app import app, init_db
-        init_db()  # Initialize database
-        app.run(debug=True, host='0.0.0.0', port=5000)
+        from app import create_app
+        os.makedirs('uploads', exist_ok=True)
+        create_app().run(host=os.environ.get('OS3_HOST', '127.0.0.1'), port=5000)
     except KeyboardInterrupt:
         print("\n\nShutting down OS³: Open Source Security Studio...")
         print("Thank you for using our educational security platform!")

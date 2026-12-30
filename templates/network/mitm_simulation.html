@@ -323,7 +323,7 @@ document.querySelectorAll('.attack-method').forEach(button => {
         this.classList.add('active');
         
         // Show attack status
-        fetch(`/protocol-security/mitm-attack-choice`, {
+        fetch(`{{ request.script_root }}/protocol-security/mitm-attack-choice`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -422,7 +422,7 @@ document.getElementById('reset-simulation').addEventListener('click', function()
 });
 
 function loadStep(stepNum) {
-    fetch(`/protocol-security/mitm-step/${stepNum}`)
+    fetch(`{{ request.script_root }}/protocol-security/mitm-step/${stepNum}`)
         .then(response => response.json())
         .then(data => {
             const stepHtml = `

@@ -2,12 +2,14 @@
 Network Traffic Analysis Module
 Simulates network packet monitoring and analysis
 """
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, abort, render_template, request, jsonify
 import random
 import time
 import json
 from datetime import datetime, timedelta
 from collections import defaultdict
+
+from ..utils.lab_data import forensics_list, forensics_view, suspicious_view
 
 traffic_analysis_bp = Blueprint('traffic_analysis', __name__)
 
@@ -69,7 +71,7 @@ def generate_suspicious_traffic():
         {
             'type': 'malware_c2',
             'src_ip': '192.168.1.75',
-            'dst_ip': '185.92.220.35',
+            'dst_ip': '203.0.113.35',
             'pattern': 'Command and control communication',
             'ports': [8080, 8443],
             'protocol': 'TCP',
@@ -275,52 +277,13 @@ def get_statistics():
 def suspicious_activity():
     """Show suspicious activity detection"""
     
-    # Group suspicious events by type
-    events_by_type = defaultdict(list)
-    for event in suspicious_events[-50:]:  # Last 50 events
-        attack_type = event.get('attack_type', 'unknown')
-        events_by_type[attack_type].append(event)
-    
-    return render_template('network/suspicious_activity.html', 
-                         events_by_type=dict(events_by_type),
-                         total_events=len(suspicious_events))
+    return render_template('network/suspicious_activity.html', **suspicious_view(suspicious_events))
 
 @traffic_analysis_bp.route('/forensics')
 def forensics():
     """Network forensics investigation interface"""
     
-    # Create investigation scenarios
-    scenarios = [
-        {
-            'id': 'data_breach',
-            'title': 'Data Breach Investigation',
-            'description': 'Suspicious data exfiltration detected from internal host',
-            'timeline': '2024-08-01 14:30:00 - 15:45:00',
-            'affected_hosts': ['192.168.1.150', '192.168.1.75'],
-            'indicators': ['Large outbound transfers', 'Unusual destinations', 'Off-hours activity'],
-            'severity': 'Critical'
-        },
-        {
-            'id': 'malware_infection',
-            'title': 'Malware C2 Communication',
-            'description': 'Host showing signs of malware communication',
-            'timeline': '2024-08-01 09:15:00 - Ongoing',
-            'affected_hosts': ['192.168.1.75'],
-            'indicators': ['Periodic beaconing', 'Unknown external IPs', 'Encrypted payloads'],
-            'severity': 'High'
-        },
-        {
-            'id': 'port_scan_attack',
-            'title': 'Network Reconnaissance',
-            'description': 'External host performing network scanning',
-            'timeline': '2024-08-01 11:20:00 - 11:35:00',
-            'affected_hosts': ['All internal hosts'],
-            'indicators': ['Sequential port scanning', 'Service enumeration', 'Multiple targets'],
-            'severity': 'Medium'
-        }
-    ]
-    
-    return render_template('network/forensics.html', scenarios=scenarios)
+    return render_template('network/forensics.html', scenarios=forensics_list())
 
 @traffic_analysis_bp.route('/forensics/<scenario_id>')
 def forensics_scenario(scenario_id):
@@ -329,9 +292,10 @@ def forensics_scenario(scenario_id):
     # Generate scenario-specific evidence
     evidence = generate_forensics_evidence(scenario_id)
     
-    return render_template('network/forensics_detail.html', 
-                         scenario_id=scenario_id,
-                         evidence=evidence)
+    view = forensics_view(scenario_id, evidence)
+    if not view:
+        abort(404)
+    return render_template('network/forensics_detail.html', **view)
 
 def generate_forensics_evidence(scenario_id):
     """Generate forensics evidence for investigation scenarios"""
@@ -373,7 +337,7 @@ def generate_forensics_evidence(scenario_id):
                 {
                     'time': '09:15:30.456',
                     'src': '192.168.1.75',
-                    'dst': '185.92.220.35',
+                    'dst': '203.0.113.35',
                     'protocol': 'TCP:8080',
                     'size': '256',
                     'info': 'Periodic beacon to C2 server'
@@ -387,7 +351,23 @@ def generate_forensics_evidence(scenario_id):
             'artifacts': [
                 {'type': 'Process', 'source': 'EDR', 'content': 'svchost.exe spawning unusual child processes'},
                 {'type': 'Registry', 'source': 'Host', 'content': 'Persistence key created in HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'},
-                {'type': 'DNS Query', 'source': 'DNS Logs', 'content': 'Query to known malicious domain evil-c2.com'}
+                {'type': 'DNS Query', 'source': 'DNS Logs', 'content': 'Query to known malicious domain evil-c2.example'}
+            ]
+        },
+        'port_scan_attack': {
+            'packets': [
+                {'time': '11:20:02.114', 'src': '203.0.113.10', 'dst': '192.168.1.100', 'protocol': 'TCP:20', 'size': '60', 'info': 'SYN to port 20, no reply'},
+                {'time': '11:20:02.391', 'src': '203.0.113.10', 'dst': '192.168.1.100', 'protocol': 'TCP:22', 'size': '60', 'info': 'SYN to port 22, answered: port is open'},
+                {'time': '11:20:03.870', 'src': '203.0.113.10', 'dst': '192.168.1.100', 'protocol': 'TCP:80', 'size': '60', 'info': 'SYN to port 80, answered: port is open'}
+            ],
+            'timeline': [
+                {'time': '11:20:00', 'event': 'First probe from outside', 'severity': 'info'},
+                {'time': '11:20:05', 'event': 'Eighty ports tried in order', 'severity': 'warning'},
+                {'time': '11:35:00', 'event': 'Scan stops', 'severity': 'info'}
+            ],
+            'artifacts': [
+                {'type': 'Firewall', 'source': 'Firewall', 'content': '78 denied connections from one address'},
+                {'type': 'Service log', 'source': 'Web server', 'content': 'Connections opened and dropped with no request'}
             ]
         }
     }

@@ -294,9 +294,7 @@ function searchLogs() {
 
 function clearLogs() {
     if (confirm('Are you sure you want to clear all logs? This action cannot be undone.')) {
-        // In a real implementation, this would make an AJAX call to clear logs
-        alert('Logs cleared successfully.');
-        location.reload();
+        fetch("{{ url_for('firewall_sim.clear_logs') }}").then(() => location.reload());
     }
 }
 
@@ -305,8 +303,6 @@ function exportLogs() {
 }
 
 function refreshLogs() {
-    // In a real implementation, this would fetch new logs via AJAX
-    alert('Refreshing logs...');
     location.reload();
 }
 
