@@ -10,7 +10,7 @@
 # Site settings
 title: "OS³: Open Source Security Studio"
 description: "Educational cybersecurity platform for hands-on learning"
-url: "https://jwilliams.science"
+url: "https://jwilliamsresearch.github.io"
 baseurl: "/os3-security-studio"  # Adjust based on your repository structure
 
 # Build settings

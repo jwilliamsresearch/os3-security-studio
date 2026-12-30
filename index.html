@@ -9,20 +9,20 @@
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://jwilliams.science/os3-security-studio/">
+    <meta property="og:url" content="https://jwilliamsresearch.github.io/os3-security-studio/">
     <meta property="og:title" content="OS³: Open Source Security Studio">
     <meta property="og:description" content="Comprehensive educational cyber security platform for learning ethical hacking and security practices.">
-    <meta property="og:image" content="./assets/images/og-image.png">
+    <meta property="og:image" content="./assets/images/os3-logo.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://jwilliams.science/os3-security-studio/">
+    <meta property="twitter:url" content="https://jwilliamsresearch.github.io/os3-security-studio/">
     <meta property="twitter:title" content="OS³: Open Source Security Studio">
     <meta property="twitter:description" content="Comprehensive educational cyber security platform for learning ethical hacking and security practices.">
-    <meta property="twitter:image" content="./assets/images/og-image.png">
+    <meta property="twitter:image" content="./assets/images/os3-logo.png">
 
     <link rel="stylesheet" href="./assets/css/styles.css">
-    <link rel="icon" type="image/x-icon" href="./assets/images/favicon.ico">
+    <link rel="icon" type="image/png" href="./assets/images/os3-logo.png">
     
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -46,7 +46,7 @@
                     <a href="#modules" class="nav-link">Modules</a>
                 </li>
                 <li class="nav-item">
-                    <a href="#installation" class="nav-link">Get Started</a>
+                    <a href="./lab/" class="nav-link">Open the lab</a>
                 </li>
                 <li class="nav-item">
                     <a href="#documentation" class="nav-link">Documentation</a>
@@ -81,15 +81,16 @@
                     featuring interactive labs, vulnerability assessments, and defensive security training.
                 </p>
                 <div class="hero-buttons">
-                    <a href="#installation" class="btn btn-primary">
-                        <i class="fas fa-download"></i>
-                        Get Started
+                    <a href="./lab/" class="btn btn-primary">
+                        <i class="fas fa-play"></i>
+                        Open the lab
                     </a>
                     <a href="https://github.com/jwilliamsresearch/os3-security-studio" class="btn btn-secondary" target="_blank">
                         <i class="fab fa-github"></i>
                         View on GitHub
                     </a>
                 </div>
+                <p style="color:var(--text-secondary);font-size:.95rem;margin:0 0 1.5rem">Runs in your browser. Nothing to install and no account to make.</p>
                 <div class="hero-stats">
                     <div class="stat">
                         <span class="stat-number">15+</span>
@@ -197,8 +198,8 @@
                     <div class="feature-icon">
                         <i class="fas fa-chart-line"></i>
                     </div>
-                    <h3>Progress Tracking</h3>
-                    <p>Monitor learning progress with detailed analytics and performance metrics across all modules.</p>
+                    <h3>Attack and Defence</h3>
+                    <p>Most web labs come in two versions: one you can break, and one that stops the same attack.</p>
                 </div>
             </div>
         </div>
@@ -380,7 +381,7 @@
                             <h3>Install Dependencies</h3>
                             <p>Set up the Python environment and required packages</p>
                             <div class="code-block">
-                                <code>cd newmanCyberLab && pip install -r requirements.txt</code>
+                                <code>cd os3-security-studio && pip install -r requirements.txt</code>
                                 <button class="copy-btn" onclick="copyToClipboard(this)">
                                     <i class="fas fa-copy"></i>
                                 </button>
@@ -465,22 +466,18 @@
                     <p>In-depth tutorials and educational materials for cyber security learning</p>
                     <a href="./documentation/" class="doc-link">Coming Soon <i class="fas fa-arrow-right"></i></a>
                 </div>
-                <div class="doc-card">
-                    <div class="doc-icon">
-                        <i class="fas fa-video"></i>
-                    </div>
-                    <h3>Video Tutorials</h3>
-                    <p>Step-by-step video guides for all security modules</p>
-                    <a href="#" class="doc-link">Watch Videos <i class="fas fa-arrow-right"></i></a>
-                </div>
-                <div class="doc-card">
-                    <div class="doc-icon">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <h3>Community</h3>
-                    <p>Join discussions, get help, and share your experiences</p>
-                    <a href="https://github.com/jwilliamsresearch/os3-security-studio/discussions" class="doc-link">Join Community <i class="fas fa-arrow-right"></i></a>
-                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About this release -->
+    <section id="release" class="documentation">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">The full version</h2>
+                <p class="section-subtitle">
+                    Earlier public versions were held back: some parts were left broken here, and we fixed them in class with students. This release has all of those fixes, and you can use every lab without installing anything.
+                </p>
             </div>
         </div>
     </section>
@@ -490,11 +487,11 @@
         <div class="container">
             <div class="cta-content">
                 <h2>Ready to Master Cyber Security?</h2>
-                <p>Join current students in learning cyber security through hands-on practice</p>
+                <p>Learn cyber security by attacking and defending real, breakable pages</p>
                 <div class="cta-buttons">
-                    <a href="https://github.com/jwilliamsresearch/os3-security-studio" class="btn btn-primary" target="_blank">
-                        <i class="fab fa-github"></i>
-                        Get Started on GitHub
+                    <a href="./lab/" class="btn btn-primary">
+                        <i class="fas fa-play"></i>
+                        Open the lab
                     </a>
                     <a href="https://github.com/jwilliamsresearch/os3-security-studio/releases" class="btn btn-secondary" target="_blank">
                         <i class="fas fa-download"></i>
@@ -519,12 +516,6 @@
                         <a href="https://github.com/jwilliamsresearch/os3-security-studio" target="_blank">
                             <i class="fab fa-github"></i>
                         </a>
-                        <a href="#" target="_blank">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="#" target="_blank">
-                            <i class="fab fa-linkedin"></i>
-                        </a>
                     </div>
                 </div>
                 <div class="footer-section">
@@ -540,9 +531,6 @@
                     <h3>Resources</h3>
                     <ul>
                         <li><a href="https://github.com/jwilliamsresearch/os3-security-studio/blob/main/README.md">User Guide</a></li>
-                        <li><a href="https://github.com/jwilliamsresearch/os3-security-studio/wiki">API Reference</a></li>
-                        <li><a href="#">Video Tutorials</a></li>
-                        <li><a href="https://github.com/jwilliamsresearch/os3-security-studio/discussions">Community Forum</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">
@@ -550,8 +538,7 @@
                     <ul>
                         <li><a href="https://github.com/jwilliamsresearch/os3-security-studio/issues">Report Issues</a></li>
                         <li><a href="https://github.com/jwilliamsresearch/os3-security-studio/issues/new?template=feature_request.md">Feature Requests</a></li>
-                        <li><a href="https://github.com/jwilliamsresearch/os3-security-studio/blob/main/CONTRIBUTING.md">Contributing Guide</a></li>
-                        <li><a href="mailto:contact@os3-security.org">Contact</a></li>
+                        <li><a href="mailto:james@jameswil.com">Contact</a></li>
                     </ul>
                 </div>
             </div>
